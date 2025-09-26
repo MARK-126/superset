@@ -1,0 +1,56 @@
+services:
+  superset:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    ports:
+      - "8088:8088"
+    environment:
+      - SUPERSET_ENV=development
+      - SUPERSET_LOAD_EXAMPLES=yes
+      - SUPERSET_USERNAME=admin
+      - SUPERSET_PASSWORD=admin
+      - DATABASE_URL=postgresql://superset:superset@postgres:5432/superset
+      - SUPERSET_SECRET_KEY=tlR5WLxYi6UEYhxzF6tgaGJw4Go4djY4qVxjFTq2sy6vIigCiT5LzGIl
+    
+  postgres:
+    image: postgres:13
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superset"]
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=superset
+      - POSTGRES_USER=superset
+      - POSTGRES_PASSWORD=superset
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:9.8
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=marcosjake28@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=secret
+      - PGADMIN_CONFIG_SERVER_MODE=False
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
+    
+  data-generator:
+    build: 
+      context: ./data-generator
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-superset}
+      - POSTGRES_USER=${POSTGRES_USER:-superset}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-superset}
+    networks:
+      - default
+    restart: "no"
+
+volumes:
+  pgdata:
