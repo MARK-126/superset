@@ -1,9 +1,10 @@
 services:
   superset:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     depends_on:
+      - metadata
       - postgres
     ports:
       - "8088:8088"
@@ -12,9 +13,22 @@ services:
       - SUPERSET_LOAD_EXAMPLES=yes
       - SUPERSET_USERNAME=admin
       - SUPERSET_PASSWORD=admin
-      - DATABASE_URL=postgresql://superset:superset@postgres:5432/superset
+      - DATABASE_URL=postgresql://superset:superset@metadata:5432/superset
       - SUPERSET_SECRET_KEY=tlR5WLxYi6UEYhxzF6tgaGJw4Go4djY4qVxjFTq2sy6vIigCiT5LzGIl
-    
+
+  metadata:
+    image: postgres:13
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superset"]
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=superset
+      - POSTGRES_USER=superset
+      - POSTGRES_PASSWORD=superset
+    volumes:
+      - metadata_data:/var/lib/postgresql/data
+
   postgres:
     image: postgres:13
     healthcheck:
@@ -54,3 +68,4 @@ services:
 
 volumes:
   pgdata:
+  metadata_data:
