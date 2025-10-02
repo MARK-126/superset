@@ -41,7 +41,7 @@ def create_connection():
 
 def create_tables(engine):
     """Crear las tablas necesarias"""
-    
+
     sql_create_tables = """
     -- Eliminar tablas si existen (para regenerar datos)
     DROP TABLE IF EXISTS user_ratings CASCADE;
@@ -353,22 +353,22 @@ def main():
     
     # Insertar datos en PostgreSQL
     print("💾 Insertando datos en PostgreSQL...")
-    
+
     users_df.to_sql('users', engine, if_exists='append', index=False)
     print("✅ Usuarios insertados")
-    
+
     content_df.to_sql('content', engine, if_exists='append', index=False)
     print("✅ Contenido insertado")
-    
+
     episodes_df.to_sql('episodes', engine, if_exists='append', index=False)
     print("✅ Episodios insertados")
-    
+
     views_df.to_sql('views', engine, if_exists='append', index=False)
     print("✅ Visualizaciones insertadas")
-    
+
     ratings_df.to_sql('user_ratings', engine, if_exists='append', index=False)
     print("✅ Ratings insertados")
-    
+
     watchlist_df.to_sql('watchlist', engine, if_exists='append', index=False)
     print("✅ Watchlist insertada")
     
